@@ -1,0 +1,69 @@
+version: "3.8"
+services: 
+  # FRONTED:
+  app1:
+    build: ./apps/app1
+    container_name: app1
+    networks: 
+      - web_net
+      - api_net
+    ports:
+      - "8080:80"
+  app2: 
+    build: ./apps/app2
+    container_name: app2
+    networks:
+      - web_net
+      - api_net
+    ports:
+      - "8081:80"
+
+    # BACKEND:
+  api1:
+    build: ./apis/api1
+    container_name: api1
+    networks:
+      - api_net
+      - bd_net
+    ports:
+      - "8083:80"
+    environment:
+      - DB_HOST=bd
+
+  api2:
+    build: ./apis/api2
+    container_name: api2
+    networks:
+      - api_net
+      - bd_net
+    ports:
+      - "8004:80"
+    environment:
+      - DB_HOST=bd
+
+  # BASE DE DATOS:
+  bd:
+    image: postgres:16-alpine
+    container_name: bd
+    environment:
+      POSTGRES_DB: appdb
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppass
+    volumenes: 
+      - db_data:/var/lib/postgresql/db_data
+    networks:
+      - bd_net
+    # Evitar el uso de los ports para no exponer al HOST
+
+  volumenes:
+    db_data:
+
+  networks:
+    web_net:
+      driver: bridge
+    api_net:
+      driver: bridge
+    bd_net:
+      driver: bridge
+      internal: true
+
